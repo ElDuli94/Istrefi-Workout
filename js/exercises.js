@@ -479,7 +479,15 @@ Pigeon Stretch|bw|t
 Hamstring Stretch|bw|t
 Chest Doorway Stretch|bw|t
 Foam Rolling|ot|t
-Ankle Mobility Drill|bw`,
+Ankle Mobility Drill|bw
+Standing Forward Fold|bw|t
+Seated Forward Fold|bw|t
+Supine Hamstring Stretch|ot|t
+Half Split|bw|t
+Butterfly Stretch|bw|t
+Side Lunge Stretch|bw|t
+Straddle Stretch|bw|t
+Front Split|bw|t`,
 };
 
 export function slug(s) {

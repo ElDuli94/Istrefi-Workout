@@ -1,0 +1,115 @@
+{
+  "format": "istrefi-program/1",
+  "mode": "add",
+  "name": "Tøying – mot spagat",
+  "description": "15 min tøying hver dag. Legges til i ukesplanen uten å fjerne øktene du har fra før.",
+  "workouts": [
+    {
+      "key": "stretch",
+      "name": "Tøying – mot spagat (15 min)",
+      "notes": "15 minutter hver dag. Mål: nå tærne med strake bein og jobbe mot spagat (forlengs og sidelengs).\n• Trykk ▶ på settet – appen teller ned og huker av selv. «2 sett» = én gang per side.\n• Tøy til du kjenner et tydelig, behagelig strekk (ca. 6–7 av 10). Aldri smerte, aldri vipping.\n• Pust rolig ut og slapp av i muskelen – for hver utpust kan du synke litt dypere.\n• Gjerne om kvelden eller etter en dusj/gåtur når kroppen er varm.\n• Realistisk tidslinje: tærne på 4–8 uker med daglig tøying. Spagat tar for de fleste voksne 6–12+ måneder – det er helt normalt.",
+      "exercises": [
+        {
+          "id": "cat-cow",
+          "sets": 1,
+          "reps": "60 s",
+          "rest": 5,
+          "notes": "Oppvarming for ryggen. Rolig, i takt med pusten."
+        },
+        {
+          "id": "standing-forward-fold",
+          "sets": 2,
+          "reps": "30 s",
+          "rest": 10,
+          "notes": "Bøy knærne så mye du trenger – strekk dem gradvis."
+        },
+        {
+          "id": "hip-flexor-stretch",
+          "sets": 2,
+          "reps": "45 s",
+          "rest": 10,
+          "notes": "Én gang per side. Viktig for spagaten forlengs."
+        },
+        {
+          "id": "half-split",
+          "sets": 2,
+          "reps": "45 s",
+          "rest": 10,
+          "notes": "Én gang per side. Tærne mot taket, rett rygg."
+        },
+        {
+          "id": "pigeon-stretch",
+          "sets": 2,
+          "reps": "45 s",
+          "rest": 10,
+          "notes": "Én gang per side. Legg en pute under hofta hvis den ikke når gulvet."
+        },
+        {
+          "id": "butterfly-stretch",
+          "sets": 1,
+          "reps": "60 s",
+          "rest": 10,
+          "notes": "La knærne synke av seg selv – ikke press med hendene."
+        },
+        {
+          "id": "side-lunge-stretch",
+          "sets": 2,
+          "reps": "30 s",
+          "rest": 10,
+          "notes": "Én gang per side. Forbereder spagaten sidelengs."
+        },
+        {
+          "id": "straddle-stretch",
+          "sets": 1,
+          "reps": "60 s",
+          "rest": 10,
+          "notes": "Sitt på en pute hvis du runder ryggen."
+        },
+        {
+          "id": "seated-forward-fold",
+          "sets": 1,
+          "reps": "60 s",
+          "rest": 10,
+          "notes": "Målet: hendene på tærne med strake knær."
+        },
+        {
+          "id": "supine-hamstring-stretch",
+          "sets": 2,
+          "reps": "45 s",
+          "rest": 10,
+          "notes": "Én gang per side. Bruk et håndkle eller belte rundt foten."
+        },
+        {
+          "id": "front-split",
+          "sets": 2,
+          "reps": "30 s",
+          "rest": 0,
+          "notes": "Én gang per side. Gå bare så langt du har kontroll – støtt deg på hendene."
+        }
+      ]
+    }
+  ],
+  "schedule": {
+    "mon": [
+      "stretch"
+    ],
+    "tue": [
+      "stretch"
+    ],
+    "wed": [
+      "stretch"
+    ],
+    "thu": [
+      "stretch"
+    ],
+    "fri": [
+      "stretch"
+    ],
+    "sat": [
+      "stretch"
+    ],
+    "sun": [
+      "stretch"
+    ]
+  }
+}

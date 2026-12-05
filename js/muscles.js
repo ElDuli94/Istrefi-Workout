@@ -240,6 +240,14 @@ const OVERRIDES = {
   'worlds-greatest-stretch': 'quads hamstrings upperback | glutes adductors',
   'thoracic-rotation': 'upperback | obliques',
   'cat-cow': 'lowerback upperback | abs',
+  'standing-forward-fold': 'hamstrings | lowerback calves',
+  'seated-forward-fold': 'hamstrings | lowerback calves',
+  'supine-hamstring-stretch': 'hamstrings | calves',
+  'half-split': 'hamstrings | calves quads',
+  'butterfly-stretch': 'adductors | glutes',
+  'side-lunge-stretch': 'adductors hamstrings | glutes',
+  'straddle-stretch': 'adductors hamstrings | lowerback',
+  'front-split': 'hamstrings quads | adductors glutes',
   'reverse-snow-angel': 'upperback delt_rear | traps lowerback',
 };
 const parse = (str) => { const [p, s = ''] = str.split('|'); const pr = split(p.trim()); return { primary: pr, secondary: split(s.trim()).filter((k) => !pr.includes(k)) }; };
