@@ -4,10 +4,11 @@ import { $, $$, uid, esc, DAYS, DAYS_SHORT, dayIdx, weekStart, fmtDate, fmtDay, 
 import { lineChart } from './charts.js';
 import { ANGLES, addPhotos, photoURL, forgetURL, photosByAngle, weightNear } from './photos.js';
 import { SPRITE, bodyMini, bodyMap } from './muscles.js';
+import { poseHTML } from './poses.js';
 import { refreshBurn, COMP, COMP_KEYS, compCard, parseReport, progression, dailyCard, dailyInputs, dailyClass, dailyWeekCard, streak, weekReport, reminderCard, platesHTML } from './extras.js';
 import { importProgram, validateProgram, exportForClaude, makeBackup, restoreBackup, wipeAll } from './data.js';
 
-const APP_VERSION = '1.12.1';
+const APP_VERSION = '1.13.0';
 const ui = { comp: 'fatPct', lib: { q: '', g: '', eq: '' }, photoAngle: 'front', cmp: { angle: 'front', a: null, b: null, mode: 'slide', pos: 50 }, exportDays: 28 };
 
 // ================= Router =================
@@ -58,7 +59,7 @@ const icon = {
   play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" class="fill"/></svg>',
   cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
 };
-const targetText = (t) => [t.sets ? `${t.sets} sett` : '', t.reps ? `${t.reps} reps` : '', t.rpe ? `RPE ${t.rpe}` : '', t.rest ? `${t.rest}s hvile` : ''].filter(Boolean).join(' · ');
+const targetText = (t) => [t.sets ? `${t.sets} sett` : '', t.reps ? (/[a-zæøå]/i.test(t.reps) ? t.reps : `${t.reps} reps`) : '', t.rpe ? `RPE ${t.rpe}` : '', t.rest ? `${t.rest}s hvile` : ''].filter(Boolean).join(' · ');
 const weekSessions = () => { const ws = weekStart().getTime(); return S.sessions.filter((s) => s.startedAt >= ws); };
 function dayDone(i) {
   const ws = weekStart().getTime();
@@ -197,7 +198,7 @@ function setRow(e, i, j, s, prev, type) {
   let fields;
   if (type === 'w') fields = inp('kg') + inp('reps', 'numeric') + inp('rpe', 'decimal', 'rpe');
   else if (type === 'b') fields = inp('kg') + inp('reps', 'numeric') + inp('rpe', 'decimal', 'rpe');
-  else if (type === 't') fields = inp('sec', 'numeric') + inp('kg') + inp('rpe', 'decimal', 'rpe');
+  else if (type === 't') fields = inp('sec', 'numeric') + `<button class="holdbtn" data-a="hold" data-i="${i}" data-j="${j}" aria-label="Start nedtelling">▶</button>` + inp('rpe', 'decimal', 'rpe');
   else fields = inp('min') + inp('km') + inp('rpe', 'decimal', 'rpe');
   const prevTxt = p ? fmtSet(p, type) : '–';
   return `<div class="set-row ${s.done ? 'done' : ''} ${s.warmup ? 'warm' : ''}">
@@ -206,7 +207,7 @@ function setRow(e, i, j, s, prev, type) {
     <button class="chk" data-a="check" data-i="${i}" data-j="${j}" aria-label="Fullfør sett">${icon.check}</button>
   </div>`;
 }
-const HEADS = { w: ['kg', 'Reps', 'RPE'], b: ['+kg', 'Reps', 'RPE'], t: ['Sek', '+kg', 'RPE'], c: ['Min', 'Km', 'RPE'] };
+const HEADS = { w: ['kg', 'Reps', 'RPE'], b: ['+kg', 'Reps', 'RPE'], t: ['Sek', 'Hold', 'RPE'], c: ['Min', 'Km', 'RPE'] };
 
 function workoutView(w, mode) {
   const exs = w.exercises.map((e, i) => {
@@ -223,6 +224,7 @@ function workoutView(w, mode) {
         <button class="icon-btn sm" data-a="exMenu" data-i="${i}" aria-label="Meny">${icon.dots}</button>
       </div>
       ${e.target ? `<div class="target">${esc(targetText(e.target))}${e.target.notes ? `<br><i>${esc(e.target.notes)}</i>` : ''}</div>` : ''}
+      ${poseHTML(x.id, 'sm')}
       ${prog ? `<div class="prog">⬆️ <b>Øk vekten til ${fmtNum(prog.kg)} kg</b><small>Du klarte ${prog.top} reps på alle settene med ${fmtNum(prog.from)} kg sist. Sikt på ${prog.low}+ reps nå.</small></div>` : ''}
       ${lp ? `<div class="last muted small">Sist (${fmtShort(lp.date)}): ${lp.sets.map((s) => fmtSet(s, x.type)).join(', ')}</div>` : ''}
       <div class="set-head"><span>Sett</span><span>Forrige</span><span>${h[0]}</span><span>${h[1]}</span><span>${h[2]}</span><span></span></div>
@@ -237,6 +239,7 @@ function workoutView(w, mode) {
       <input class="big-in" data-f="wname" value="${esc(w.name)}">
       <div class="row between muted small"><span>${fmtDay(w.startedAt)} · ${fmtTime(w.startedAt)}</span>
       <span>${isActive ? `⏱ <b data-elapsed>${fmtDur(Date.now() - w.startedAt)}</b>` : w.finishedAt ? fmtDur(w.finishedAt - w.startedAt) : ''}</span></div>
+      ${w.tplNotes ? `<details class="tplnotes"><summary>Om økta</summary><p>${esc(w.tplNotes).replace(/\n/g, '<br>')}</p></details>` : ''}
       <textarea data-f="wnotes" rows="1" placeholder="Notat for økta (søvn, energi, sted…)">${esc(w.notes)}</textarea>
     </div>
     ${exs || '<p class="muted center">Ingen øvelser ennå – legg til under.</p>'}
@@ -296,7 +299,7 @@ function persistWorkout(w, mode, now = false) {
 
 function newSessionFrom(tp) {
   return {
-    id: uid(), templateId: tp?.id || null, name: tp?.name || 'Fri økt', startedAt: Date.now(), notes: '',
+    id: uid(), templateId: tp?.id || null, name: tp?.name || 'Fri økt', startedAt: Date.now(), notes: '', tplNotes: tp?.notes || '',
     exercises: (tp?.exercises || []).map((te) => newWorkoutExercise(te.exId, te)),
   };
 }
@@ -357,15 +360,17 @@ function beep() {
   } catch {}
   navigator.vibrate?.([200, 100, 200]);
 }
-function startRest(sec) {
-  rest = { end: Date.now() + sec * 1000, total: sec };
+function startRest(sec, label = 'Hvile', onDone = null) {
+  rest = { end: Date.now() + sec * 1000, total: sec, label, onDone };
   $('#rest').hidden = false;
+  $('#rest').classList.toggle('holding', label !== 'Hvile');
+  $('.rest-lbl').textContent = label;
   clearInterval(restTick); restTick = setInterval(updRest, 250); updRest();
 }
 function updRest() {
   if (!rest) return;
   const left = Math.ceil((rest.end - Date.now()) / 1000);
-  if (left <= 0) { beep(); toast('Hvile ferdig – neste sett! 💪'); stopRest(); return; }
+  if (left <= 0) { const done = rest.onDone; beep(); stopRest(); if (done) done(); else toast('Hvile ferdig – neste sett! 💪'); return; }
   $('#rest-t').textContent = mmss(left);
   $('#rest-bar').style.transform = `scaleX(${Math.max(0, left / rest.total)})`;
 }
@@ -442,7 +447,7 @@ function vExercise(id) {
   }
   return {
     title: x.name, back: 'history-back',
-    html: `<div class="card">${bodyMap(x)}</div><div class="card">
+    html: `${poseHTML(x.id) ? `<div class="card">${poseHTML(x.id)}</div>` : ''}<div class="card">${bodyMap(x)}</div><div class="card">
         <div class="chips small"><span>${GROUPS[x.group] || ''}</span><span>${EQUIP[x.eq] || ''}</span><span>${TYPES[x.type]}</span>${x.custom ? '<span>Egen øvelse</span>' : ''}</div>
         <a class="btn block mt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.name + ' exercise technique')}">▶︎ Se teknikk på YouTube</a>
         ${x.custom ? `<button class="btn block ghost danger mt" data-a="delCustom" data-id="${x.id}">Slett egen øvelse</button>` : ''}
@@ -745,6 +750,25 @@ const A = {
     } else s.done = false;
     persistWorkout(w, mode, true); render();
   },
+  hold: (el) => {
+    const { w, mode } = getWorkout(el); const i = +el.dataset.i, j = +el.dataset.j;
+    const e = w.exercises[i], s = e.sets[j];
+    const inp = $(`input[data-f="sec"][data-i="${i}"][data-j="${j}"]`, el.closest('.workout'));
+    const secs = parseNum(inp?.value) || parseNum(inp?.placeholder) || parseInt(String(e.target?.reps || '').match(/\d+/)?.[0], 10) || 30;
+    unlockAudio();
+    const sid = w.id;
+    startRest(secs, 'Hold', () => {
+      const ww = mode === 'active' ? S.active : S.sessions.find((x) => x.id === sid);
+      if (!ww || ww.id !== sid) return;
+      const ss = ww.exercises[i]?.sets[j]; if (!ss) return;
+      ss.sec = secs; ss.done = true; persistWorkout(ww, mode, true);
+      const more = ww.exercises[i].sets.some((x) => !x.done);
+      toast(more ? 'Bytt side / neste sett ✓' : 'Ferdig – neste øvelse! ✓');
+      render();
+      const r = parseInt(ww.exercises[i].target?.rest, 10);
+      if (mode === 'active' && r > 0) startRest(r);
+    });
+  },
   toggleWarm: (el) => { const { w, mode } = getWorkout(el); const s = w.exercises[+el.dataset.i].sets[+el.dataset.j]; s.warmup = !s.warmup; persistWorkout(w, mode, true); render(); },
   addSet: (el) => { const { w, mode } = getWorkout(el); const e = w.exercises[+el.dataset.i]; const l = e.sets.at(-1); e.sets.push(l && !l.done ? {} : { kg: l?.kg, reps: l?.reps, sec: l?.sec, min: l?.min, km: l?.km }); persistWorkout(w, mode, true); render(); },
   removeSet: (el) => { const { w, mode } = getWorkout(el); const e = w.exercises[+el.dataset.i]; if (e.sets.length) e.sets.pop(); persistWorkout(w, mode, true); render(); },
@@ -860,7 +884,8 @@ const A = {
     try {
       const p = await (await fetch('programs/' + el.dataset.file, { cache: 'no-store' })).json();
       validateProgram(p);
-      if (!confirm(`Importere «${p.name}»? Ukesplanen erstattes.`)) return;
+      const add = p.mode === 'add';
+      if (!confirm(add ? `Legge til «${p.name}» i ukesplanen? Det du har fra før beholdes.` : `Importere «${p.name}»? Ukesplanen erstattes.`)) return;
       await importProgram(p, { replacePlan: true, removeOld: $('#prog-rm')?.checked ?? true });
       toast('Program importert ✓'); go('#/plan');
     } catch (e) { alert('Kunne ikke importere: ' + e.message); }

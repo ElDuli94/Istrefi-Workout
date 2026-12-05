@@ -37,18 +37,23 @@ export function validateProgram(p) {
 
 export async function importProgram(input, { replacePlan = true, removeOld = true } = {}) {
   const p = validateProgram(input);
+  const addMode = p.mode === 'add';
+  if (addMode) {
+    // Tillegg (f.eks. tøyerutine): fjern ev. tidligere versjon av samme tillegg, behold resten.
+    for (const t of S.templates.filter((x) => x.program === p.name && x.addon)) await store.delTemplate(t.id);
+  }
   const progId = uid();
   const keyMap = {};
   const oldProg = S.plan.programId;
   const now = Date.now();
   for (const [i, w] of p.workouts.entries()) {
-    const t = { id: uid(), name: w.name || `Økt ${i + 1}`, notes: w.notes || '', program: p.name || '', programId: progId, createdAt: now + i, exercises: [] };
+    const t = { id: uid(), name: w.name || `Økt ${i + 1}`, notes: w.notes || '', program: p.name || '', programId: addMode ? null : progId, addon: addMode || undefined, createdAt: now + i, exercises: [] };
     for (const e of w.exercises || []) {
       t.exercises.push({
         exId: await resolveExercise(e),
         sets: Math.max(1, parseInt(e.sets, 10) || 3),
         reps: e.reps != null ? String(e.reps) : '',
-        rest: parseInt(e.rest, 10) || S.settings.restDefault,
+        rest: e.rest != null && !Number.isNaN(parseInt(e.rest, 10)) ? parseInt(e.rest, 10) : S.settings.restDefault,
         rpe: e.rpe != null ? String(e.rpe) : '',
         notes: e.notes || '',
       });
@@ -56,7 +61,13 @@ export async function importProgram(input, { replacePlan = true, removeOld = tru
     await store.putTemplate(t);
     keyMap[w.key || w.name || `w${i}`] = t.id;
   }
-  if (replacePlan) {
+  if (addMode) {
+    for (const [k, v] of Object.entries(p.schedule || {})) {
+      const di = dayIndex(k); if (di < 0) continue;
+      for (const key of [].concat(v)) if (keyMap[key] && !S.plan.days[di].includes(keyMap[key])) S.plan.days[di].push(keyMap[key]);
+    }
+    await store.savePlan();
+  } else if (replacePlan) {
     if (removeOld && oldProg) {
       for (const t of S.templates.filter((x) => x.programId === oldProg)) await store.delTemplate(t.id);
     }

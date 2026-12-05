@@ -13,6 +13,7 @@ Brukeren vil bruke Claude som PT som lager ukesprogrammer. Kontekst (fra oppstar
 - Utstyr: fullt treningssenter. Hjemme: kun kroppsvekt + én kettlebell på 2 kg.
 - Hjemmetrening (brukerens ønsker): INGEN møbler (ikke dips på stol, roing under bord, sofa/stol/trinn som hjelp),
   INGEN hopp (ikke burpees, hoppknebøy, box jumps), og ikke mountain climbers. Alt skal gjøres på gulvet.
+- Tøyer 15 min daglig (fra 05.12.2026) med mål: nå tærne med strake bein og spagat. Program: «Tøying – mot spagat».
 - Logger kg, reps og RPE per sett. Kosthold logges i MyFitnessPal; brukeren skriver ev. kalorier/protein/karbo/fett/skritt
   inn i appens sjekkliste selv eller oppgir dem direkte i chatten (ingen automatisk Helse-kobling – valgt bort).
 
@@ -78,6 +79,10 @@ Ved (b): Pages bygger fra `main`, så filen må til `main` for at appen skal se 
 - `schedule`-nøkler: mon…sun (eller man/tir/ons/tor/fre/lør/søn), verdier er `key` fra workouts.
 - `reps` og `rpe` er fritekst ("8-10", "AMRAP", "12-15 min").
 - Import erstatter ukesplanen og fjerner som standard øktmalene fra forrige importerte program (logg beholdes).
+- `"mode": "add"` = tillegg (f.eks. tøyerutine): øktene legges TIL dagene i ukesplanen uten å erstatte noe.
+  Re-import av samme navn erstatter forrige versjon av tillegget.
+- Illustrasjoner av øvelser: `js/poses.js` (SVG-figurer + norsk instruks), finnes foreløpig for tøyeøvelsene.
+  Tidsøvelser (type `t`) har ▶-knapp som teller ned holdet og huker av settet.
 
 ## Kodenotater
 

@@ -28,5 +28,11 @@
     "name": "Kombinert – Senter hverdager + hjemme helg",
     "date": "2026-11-25",
     "description": "Senter man–fre (30 min) + hjemme lør/søn. Trening hver dag."
+  },
+  {
+    "file": "toying-spagat-15-min.json",
+    "name": "Tøying – mot spagat",
+    "date": "2026-12-05",
+    "description": "Tillegg: 15 min tøying hver dag (legges til, erstatter ikke)."
   }
 ]
