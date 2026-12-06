@@ -86,6 +86,25 @@ export async function importProgram(input, { replacePlan = true, removeOld = tru
   return { workouts: p.workouts.length, name: p.name };
 }
 
+// ---- Én økt som tekst ----
+function sessionLines(s) {
+  const L = [];
+  const dur = s.finishedAt ? fmtDur(s.finishedAt - s.startedAt) : '';
+  L.push(`### ${isoDate(s.startedAt)} – ${s.name}${dur ? ` (${dur})` : ''} · volum ${Math.round(sessionVolume(s))} kg`);
+  if (s.notes) L.push(`Notat: ${s.notes}`);
+  for (const e of s.exercises) {
+    const x = ex(e.exId);
+    const sets = e.sets.filter((st) => st.done).map((st) => fmtSet(st, x.type) + (st.rpe != null ? ` @${String(st.rpe).replace('.', ',')}` : '') + (st.warmup ? ' (oppv.)' : ''));
+    if (!sets.length) continue;
+    const tgt = e.target ? ` (mål ${e.target.sets}×${e.target.reps}${e.target.rpe ? ' @' + e.target.rpe : ''})` : '';
+    L.push(`- ${x.name} [${x.id}]${tgt}: ${sets.join(', ')}${e.notes ? ` – ${e.notes}` : ''}`);
+  }
+  return L;
+}
+export function exportSession(s) {
+  return ['ISTREFI WORKOUT – ØKT', ...sessionLines(s), '', 'Format: kg×reps @RPE. Gi meg gjerne tilbakemelding og hva jeg bør løfte neste gang.'].join('\n');
+}
+
 // ---- Eksport til Claude (lesbar tekst) ----
 export function exportForClaude(days = 28) {
   const since = Date.now() - days * 864e5;
@@ -119,17 +138,7 @@ export function exportForClaude(days = 28) {
   }
   const sessions = S.sessions.filter((s) => s.startedAt >= since).slice().reverse();
   L.push('', `## Økter (${sessions.length})`);
-  for (const s of sessions) {
-    const dur = s.finishedAt ? fmtDur(s.finishedAt - s.startedAt) : '';
-    L.push('', `### ${isoDate(s.startedAt)} – ${s.name}${dur ? ` (${dur})` : ''} · volum ${Math.round(sessionVolume(s))} kg`);
-    if (s.notes) L.push(`Notat: ${s.notes}`);
-    for (const e of s.exercises) {
-      const x = ex(e.exId);
-      const sets = e.sets.filter((st) => st.done).map((st) => fmtSet(st, x.type) + (st.rpe != null ? ` @${String(st.rpe).replace('.', ',')}` : '') + (st.warmup ? ' (oppv.)' : ''));
-      if (!sets.length) continue;
-      L.push(`- ${x.name} [${x.id}]: ${sets.join(', ')}${e.notes ? ` – ${e.notes}` : ''}`);
-    }
-  }
+  for (const s of sessions) L.push('', ...sessionLines(s));
   L.push('', '(Svar gjerne med et nytt program i JSON-format "istrefi-program/1" som jeg kan lime inn i appen.)');
   return L.join('\n');
 }

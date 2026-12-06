@@ -6,9 +6,9 @@ import { ANGLES, addPhotos, photoURL, forgetURL, photosByAngle, weightNear } fro
 import { SPRITE, bodyMini, bodyMap } from './muscles.js';
 import { poseHTML, poseSVG } from './poses.js';
 import { refreshBurn, COMP, COMP_KEYS, compCard, parseReport, progression, dailyCard, dailyInputs, dailyClass, dailyWeekCard, streak, weekReport, reminderCard, platesHTML } from './extras.js';
-import { importProgram, validateProgram, exportForClaude, makeBackup, restoreBackup, wipeAll } from './data.js';
+import { exportSession, importProgram, validateProgram, exportForClaude, makeBackup, restoreBackup, wipeAll } from './data.js';
 
-const APP_VERSION = '1.14.3';
+const APP_VERSION = '1.15.0';
 const ui = { comp: 'fatPct', lib: { q: '', g: '', eq: '' }, photoAngle: 'front', cmp: { angle: 'front', a: null, b: null, mode: 'slide', pos: 50 }, exportDays: 28 };
 
 // ================= Router =================
@@ -246,7 +246,7 @@ function workoutView(w, mode) {
     <button class="btn block" data-a="wAddEx">${icon.plus} Legg til øvelse</button>
     ${isActive
       ? `<button class="btn primary block mt" data-a="finish">Fullfør økt</button><button class="btn block ghost danger mt" data-a="cancelWorkout">Avbryt og slett økt</button>`
-      : `<button class="btn block ghost danger mt" data-a="delSession">Slett økt fra loggen</button>`}
+      : `<button class="btn primary block mt" data-a="copySession">📋 Kopier økta til Claude</button><button class="btn block ghost danger mt" data-a="delSession">Slett økt fra loggen</button>`}
   </div>`;
 }
 
@@ -260,7 +260,7 @@ function vSession(id, q) {
   if (!s) return { title: 'Økt', back: '#/history', html: '<p class="muted">Fant ikke økten.</p>' };
   const summary = q.has('new') ? `<div class="card hero done-card"><div class="eyebrow">Bra jobba! 🎉</div><h2>Økt fullført</h2>
     <div class="stats in"><div><b>${fmtDur(s.finishedAt - s.startedAt)}</b><span>tid</span></div><div><b>${sessionSets(s)}</b><span>sett</span></div><div><b>${Math.round(sessionVolume(s))}</b><span>kg volum</span></div></div>
-    ${prsFor(s)}</div>` : '';
+    ${prsFor(s)}<button class="btn block mt" data-a="copySession" data-sid="${s.id}">📋 Kopier økta til Claude</button></div>` : '';
   return { title: s.name, back: '#/history', tab: 'history', html: summary + workoutView(s, 'edit') };
 }
 
@@ -891,6 +891,12 @@ const A = {
     } catch (e) { alert('Kunne ikke importere: ' + e.message); }
   },
   expDays: (el) => { ui.exportDays = +el.dataset.d; render(); },
+  copySession: async (el) => {
+    const sid = el.dataset.sid || el.closest('[data-sid]')?.dataset.sid || parseRoute().arg;
+    const s = S.sessions.find((x) => x.id === sid); if (!s) return;
+    const ok = await copyText(exportSession(s));
+    toast(ok ? 'Økta er kopiert – lim inn i chatten med Claude' : 'Kunne ikke kopiere');
+  },
   copyExport: async () => { const ok = await copyText(exportForClaude(ui.exportDays)); toast(ok ? 'Kopiert! Lim inn i chatten med Claude.' : 'Kunne ikke kopiere'); },
   backup: async () => { toast('Lager backup…'); const b = await makeBackup({ photos: $('#bk-photos').checked }); await shareOrDownload(b, `istrefi-backup-${isoDate()}.json`); },
   persist: async () => { const ok = await navigator.storage?.persist?.(); toast(ok ? 'Lagring er nå permanent 🔒' : 'Nettleseren avslo – legg appen til på hjemskjermen'); storageInfo(); },
