@@ -34,5 +34,11 @@
     "name": "Tøying – mot spagat",
     "date": "2026-12-05",
     "description": "Tillegg: 15 min tøying hver dag (legges til, erstatter ikke)."
+  },
+  {
+    "file": "helkropp-3-dager-10-uker.json",
+    "name": "Helkropp 3 dager – 10-ukers blokk",
+    "date": "2026-12-06",
+    "description": "Tir/tor/lør, 40–45 min, basisløft + mage. Tøyerutinen beholdes."
   }
 ]
