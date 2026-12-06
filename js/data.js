@@ -71,11 +71,15 @@ export async function importProgram(input, { replacePlan = true, removeOld = tru
     if (removeOld && oldProg) {
       for (const t of S.templates.filter((x) => x.programId === oldProg)) await store.delTemplate(t.id);
     }
+    // Behold tillegg (f.eks. tøyerutine) som ligger i ukesplanen fra før.
+    const isAddon = (id) => S.templates.find((t) => t.id === id)?.addon;
+    const keep = S.plan.days.map((d) => d.filter(isAddon));
     const days = [[], [], [], [], [], [], []];
     for (const [k, v] of Object.entries(p.schedule || {})) {
       const di = dayIndex(k); if (di < 0) continue;
       for (const key of [].concat(v)) if (keyMap[key]) days[di].push(keyMap[key]);
     }
+    days.forEach((d, i) => d.push(...keep[i]));
     S.plan = { days, name: p.name || 'Program', notes: p.notes || '', programId: progId, importedAt: now, weeks: p.weeks || null, description: p.description || '' };
     await store.savePlan();
   }
