@@ -3,7 +3,7 @@
   "name": "Helkropp 3 dager – 10-ukers blokk",
   "description": "Tirsdag, torsdag og lørdag. Store basisløft + magetrening i hver økt. 40–45 min.",
   "weeks": 10,
-  "notes": "10 uker, 3 helkroppsøkter i uka (tir, tor, lør), ca. 40–45 min. Mål: miste fett og beholde/bygge muskler – med ekstra fokus på magen.\nUke 1–2: RPE 7 (3 reps igjen i tanken) for å lære teknikken. Deretter RPE 8.\nProgresjon: Når du klarer toppen av rep-målet på alle settene, øk vekten neste økt. Appen sier fra med ⬆️.\nMagen trenes på slutten av hver økt. Magemusklene blir sterkere og tydeligere, men det er fettnedgangen som får dem fram.\nKosthold: ca. 1700 kcal hver dag, protein 160 g+. Jevnhet slår perfeksjon.\nHverdager: minst 10 000 skritt. Tøyerutinen gjøres i tillegg hver dag.\nUkentlig sjekk: snittvekt i ukerapporten, midjemål og bilder annenhver søndag.\nUke 6: Lett uke – samme øvelser, men ta bort ett sett per øvelse. Kroppen henter seg inn og du blir sterkere etterpå.",
+  "notes": "10 uker, 3 helkroppsøkter i uka (tir, tor, lør), ca. 40–45 min. Mål: miste fett og beholde/bygge muskler – med ekstra fokus på magen.\nUke 1–2: RPE 7 (3 reps igjen i tanken) for å lære teknikken. Deretter RPE 8.\nProgresjon: Når du klarer toppen av rep-målet på alle settene, øk vekten neste økt. Appen sier fra med ⬆️.\nMage: cable crunch på slutten av hver økt – middels (tir), tung (tor) og lett med mange reps (lør). Øk vekten når du klarer toppen av rep-målet. Magemusklene blir sterkere og tydeligere, men det er fettnedgangen som får dem fram.\nKosthold: ca. 1700 kcal hver dag, protein 160 g+. Jevnhet slår perfeksjon.\nHverdager: minst 10 000 skritt. Tøyerutinen gjøres i tillegg hver dag.\nUkentlig sjekk: snittvekt i ukerapporten, midjemål og bilder annenhver søndag.\nUke 6: Lett uke – samme øvelser, men ta bort ett sett per øvelse. Kroppen henter seg inn og du blir sterkere etterpå.",
   "workouts": [
     {
       "key": "A",
@@ -59,14 +59,7 @@
           "reps": "12-15",
           "rest": 60,
           "rpe": "8",
-          "notes": "Mage: rull overkroppen ned med magen, ikke med armene."
-        },
-        {
-          "id": "plank",
-          "sets": 2,
-          "reps": "30-45 s",
-          "rest": 45,
-          "notes": "Trykk ▶ for nedtelling."
+          "notes": "Mage: Rull overkroppen ned med magen, ikke med armene. Hofta står stille."
         }
       ]
     },
@@ -120,19 +113,12 @@
           "rpe": "8"
         },
         {
-          "id": "hanging-knee-raise",
+          "id": "cable-crunch",
           "sets": 3,
-          "reps": "10-15",
+          "reps": "10-12",
           "rest": 60,
           "rpe": "8",
-          "notes": "Mage: løft knærne mot brystet uten å svinge."
-        },
-        {
-          "id": "pallof-press",
-          "sets": 2,
-          "reps": "10",
-          "rest": 45,
-          "notes": "Reps per side. Hold overkroppen helt stille."
+          "notes": "Mage – tung dag: litt mer vekt enn tirsdag. Rolig ned, kontrollert opp."
         }
       ]
     },
@@ -193,19 +179,12 @@
           "rpe": "9"
         },
         {
-          "id": "ab-wheel-rollout",
+          "id": "cable-crunch",
           "sets": 3,
-          "reps": "6-10",
+          "reps": "15-20",
           "rest": 60,
           "rpe": "8",
-          "notes": "Mage: start fra knærne, rull bare så langt du holder ryggen rett."
-        },
-        {
-          "id": "side-plank",
-          "sets": 2,
-          "reps": "30 s",
-          "rest": 30,
-          "notes": "Én gang per side. Trykk ▶ for nedtelling."
+          "notes": "Mage – lett dag: lettere vekt, flere reps og full klem i bunnen."
         }
       ]
     }
