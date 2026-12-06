@@ -316,6 +316,13 @@ const ARCH = {
     n: { elbow: [136, 122], hand: [156, 123], knee: [66, 115], foot: [40, 124] },
     f: { elbow: [132, 122], hand: [152, 123], knee: [62, 115], foot: [36, 124] },
   },
+  cableCrunch: {
+    cue: 'Stå på knærne foran kabelen med tauet ved hodet. Rull overkroppen ned mot knærne ved å stramme magen – hofta står stille. Gå rolig opp igjen.',
+    head: [139, 106], neck: [141, 94], hip: [100, 84], torsoCtrl: [134, 58],
+    n: { elbow: [128, 104], hand: [144, 92], knee: [108, 122], foot: [74, 123] },
+    f: { elbow: [124, 105], hand: [140, 93], knee: [104, 122], foot: [70, 123] },
+    anchor: [150, -12],
+  },
   crunch: {
     cue: 'Ligg på ryggen med bøyde knær. Rull overkroppen opp ved å stramme magen, og senk rolig. Ikke dra i nakken.',
     head: [62, 96], neck: [72, 104], hip: [100, 120], torsoCtrl: [80, 121],
@@ -435,6 +442,7 @@ const RULES = [
   ['core', /bird dog/i, 'donkeyKick'],
   ['core', /hanging|toes-to-bar|captain|l-sit/i, 'hangingLegRaise'],
   ['core', /hollow|dead bug|flutter|lying leg|v-up|jackknife|dragon|windshield/i, 'lyingLegRaise'],
+  ['core', /cable crunch|machine crunch/i, 'cableCrunch'],
   ['core', /twist|rotation|woodchopper/i, 'twist'],
   ['core', /pallof/i, 'frontRaise'],
   ['core', /suitcase|side bend/i, 'carry'],
