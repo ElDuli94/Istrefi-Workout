@@ -81,7 +81,8 @@ Ved (b): Pages bygger fra `main`, så filen må til `main` for at appen skal se 
 - Import erstatter ukesplanen og fjerner som standard øktmalene fra forrige importerte program (logg beholdes).
 - `"mode": "add"` = tillegg (f.eks. tøyerutine): øktene legges TIL dagene i ukesplanen uten å erstatte noe.
   Re-import av samme navn erstatter forrige versjon av tillegget.
-- Illustrasjoner av øvelser: `js/poses.js` (SVG-figurer + norsk instruks), finnes foreløpig for tøyeøvelsene.
+- Illustrasjoner av øvelser: `js/poses.js`. Egne tegninger (`POSES`) for tøyeøvelser; øvrige øvelser kobles via `RULES`
+  til ~40 grunnbevegelser (`ARCH`) med utstyr tegnet etter `eq`. Vises i biblioteket, i økta og på øvelsessiden.
   Tidsøvelser (type `t`) har ▶-knapp som teller ned holdet og huker av settet.
 
 ## Kodenotater
