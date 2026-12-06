@@ -323,6 +323,42 @@ const ARCH = {
     f: { elbow: [124, 105], hand: [140, 93], knee: [104, 122], foot: [70, 123] },
     anchor: [150, -12],
   },
+  inclinePress: {
+    cue: '',
+    head: [62, 56], neck: [72, 66], hip: [104, 96],
+    n: { elbow: [76, 45], hand: [80, 25], knee: [130, 97], foot: [138, 124] },
+    f: { elbow: [72, 46], hand: [76, 26], knee: [126, 98], foot: [133, 124] },
+    props: '<rect x="98" y="100" width="34" height="6" rx="2" class="propb"/><line x1="100" y1="100" x2="62" y2="58" class="propseat"/><line x1="104" y1="106" x2="104" y2="126" class="propl"/><line x1="126" y1="106" x2="126" y2="126" class="propl"/><line x1="80" y1="80" x2="80" y2="126" class="propl"/>',
+  },
+  bulgarian: {
+    cue: '',
+    head: [100, 42], neck: [99, 54], hip: [98, 92],
+    n: { elbow: [101, 74], hand: [102, 94], knee: [124, 96], foot: [127, 124] },
+    f: { elbow: [97, 74], hand: [98, 94], knee: [78, 112], foot: [50, 94] },
+    props: BENCH(26, 62, 96),
+  },
+  seatedOhp: {
+    cue: '',
+    head: [88, 44], neck: [87, 56], hip: [88, 96],
+    n: { elbow: [104, 44], hand: [102, 22], knee: [116, 98], foot: [118, 124] },
+    f: { elbow: [100, 45], hand: [98, 23], knee: [112, 99], foot: [113, 124] },
+    props: SEAT(68, 112, 100, [72, 100, 70, 40]),
+  },
+  assistedPullUp: {
+    cue: '',
+    head: [99, 4], neck: [100, 16], hip: [98, 56],
+    n: { elbow: [114, 18], hand: [108, -4], knee: [106, 92], foot: [80, 96] },
+    f: { elbow: [110, 20], hand: [104, -4], knee: [102, 93], foot: [76, 97] },
+    props: BAR(80, 154, -4) + '<line x1="150" y1="-4" x2="150" y2="126" class="propl"/><rect x="90" y="96" width="36" height="6" rx="2" class="propb"/><line x1="108" y1="102" x2="108" y2="126" class="propl"/>',
+  },
+  cableLateral: {
+    view: 'front',
+    cue: '',
+    head: [100, 18], neck: [100, 31], hip: [100, 68],
+    n: { elbow: [120, 34], hand: [140, 36], knee: [106, 96], foot: [108, 124] },
+    f: { elbow: [86, 50], hand: [90, 66], knee: [94, 96], foot: [92, 124] },
+    anchor: [56, 120],
+  },
   crunch: {
     cue: 'Ligg på ryggen med bøyde knær. Rull overkroppen opp ved å stramme magen, og senk rolig. Ikke dra i nakken.',
     head: [62, 96], neck: [72, 104], hip: [100, 120], torsoCtrl: [80, 121],
@@ -385,6 +421,12 @@ for (const a of Object.values(ARCH)) a.vb = '0 -16 200 146';
 
 // Kobling øvelse -> grunnbevegelse. [gruppe|null, regex på navn, arketype]. Første treff vinner.
 const RULES = [
+  [null, /^incline dumbbell (press|fly)$/i, 'inclinePress'],
+  [null, /^(incline barbell bench press|smith machine incline press|incline machine press|low-incline dumbbell press)$/i, 'inclinePress'],
+  [null, /bulgarian split squat/i, 'bulgarian'],
+  [null, /^seated (dumbbell|barbell) shoulder press$|^arnold press$/i, 'seatedOhp'],
+  [null, /^assisted pull-up machine$|^assisted dip machine$/i, 'assistedPullUp'],
+  [null, /^cable lateral raise$/i, 'cableLateral'],
   [null, /world's greatest|couch/i, 'hip-flexor-stretch'],
   [null, /90-90/i, 'pigeon-stretch'],
   [null, /thoracic/i, 'cat-cow'],
@@ -466,7 +508,7 @@ const line = (a, b, cls) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${
 
 // Utstyr i hendene etter øvelsens utstyrstype.
 function implement(p, eq) {
-  const spots = p.implAt === 'hip' ? [p.hip] : p.view === 'front' ? [p.n.hand, p.f.hand] : [p.n.hand];
+  const spots = p.implAt === 'hip' ? [p.hip] : p.view === 'front' && !p.anchor ? [p.n.hand, p.f.hand] : [p.n.hand];
   const at = (h, f) => spots.map(f).join('');
   switch (eq) {
     case 'bb': case 'sm': case 'tb': return at(0, (h) => `<circle cx="${h[0]}" cy="${h[1]}" r="11" class="plate"/><circle cx="${h[0]}" cy="${h[1]}" r="3" class="hub"/>`);
@@ -505,6 +547,27 @@ function figure(p, eq) {
     + (p.extra || '');
 }
 
+// Presise instrukser for enkeltøvelser (har forrang foran grunnbevegelsens instruks).
+const EX_CUES = {
+  'back-squat': 'Stanga hviler på øvre del av ryggen, ikke på nakken. Føttene i skulderbredde, sett deg ned og bak med brystet oppe til lårene er minst vannrette, og press opp.',
+  'barbell-bench-press': 'Grep litt bredere enn skuldrene, skulderbladene samlet og føttene i gulvet. Senk stanga til nedre del av brystet med albuene ca. 45° ut, og press opp.',
+  'lat-pulldown': 'Grep litt bredere enn skuldrene. Len deg litt bakover og trekk stanga ned til øvre del av brystet med albuene ned mot sidene. Slipp kontrollert opp.',
+  'dumbbell-romanian-deadlift': 'Manualene foran lårene. Lett bøy i knærne, skyv hofta bakover og senk manualene langs beina til midt på leggen med rett rygg. Reis deg ved å skyve hofta fram.',
+  'romanian-deadlift': 'Stanga tett inntil lårene. Lett bøy i knærne, skyv hofta bakover og senk stanga til rett under knærne med rett rygg. Reis deg ved å skyve hofta fram.',
+  'cable-lateral-raise': 'Stå sidelengs til kabelen og ta håndtaket med den ytterste hånda. Løft armen ut til siden til skulderhøyde med lett bøy i albuen, og senk rolig. Bytt side.',
+  'incline-dumbbell-press': 'Still benken på ca. 30°. Press manualene opp over brystet, og senk dem kontrollert ned til siden av øvre del av brystet.',
+  'seated-cable-row': 'Sitt med rett rygg og lett bøy i knærne. Trekk håndtaket mot magen med albuene tett inntil kroppen, klem skulderbladene sammen, og strekk armene rolig fram.',
+  'dumbbell-bulgarian-split-squat': 'Bakerste fot på benken, fremste fot et godt steg fram. Senk deg rett ned til fremste lår er nesten vannrett, og press opp med fremste bein. Bytt bein.',
+  'face-pull': 'Tauet i ansiktshøyde. Trekk mot ansiktet og del tauet ut til siden med albuene høyt, klem skulderbladene sammen, og slipp kontrollert.',
+  'leg-press': 'Føttene i skulderbredde midt på platen. Senk platen til knærne er rundt 90 grader uten at korsryggen løfter seg, og press opp uten å låse knærne.',
+  'seated-dumbbell-shoulder-press': 'Sitt med ryggen inntil ryggstøtten. Press manualene fra skulderhøyde rett opp over hodet, og senk kontrollert ned til ørehøyde.',
+  'assisted-pull-up-machine': 'Knærne på puten, grip håndtakene. Trekk deg opp til haka er over håndtakene, og senk kontrollert. Mer vekt på maskinen betyr mer hjelp – ta bort litt etter hvert.',
+  'barbell-hip-thrust': 'Skuldrene mot benken, stanga over hofta (gjerne med pute). Press hofta opp til kroppen er rett fra skuldre til knær, klem setet, og senk.',
+  'dumbbell-curl': 'Stå rett med albuene inntil kroppen. Bøy armene og løft manualene mot skuldrene med håndflatene opp, og senk helt ned uten å svinge.',
+  'rope-pushdown': 'Hold tauet med albuene inntil kroppen. Press ned og del tauet ut til siden i bunnen, og slipp kontrollert opp til 90 grader.',
+  'stationary-bike': 'Rolig oppvarming i 5 minutter. Still setet så knærne er nesten strake i bunnen av tråkket.',
+};
+
 // Finn positur for en øvelse: egen tegning (tøying) > grunnbevegelse etter regler.
 export function poseFor(x) {
   if (!x) return null;
@@ -542,5 +605,5 @@ export function poseSVG(x, cls = '') {
 export function poseHTML(x, size = 'lg') {
   const f = poseFor(x);
   if (!f) return '';
-  return `<div class="pose ${size}">${poseSVG(x)}<p>${f.p.cue}</p></div>`;
+  return `<div class="pose ${size}">${poseSVG(x)}<p>${EX_CUES[x.id] || f.p.cue}</p></div>`;
 }

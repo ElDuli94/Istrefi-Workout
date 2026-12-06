@@ -398,3 +398,4 @@ svg.thumb .headc { fill: #d6dae1; }
 .pose .kbh, svg.thumb .kbh { stroke: var(--accent); stroke-width: 3; }
 .pose .cable, svg.thumb .cable { stroke: #8b93a1; stroke-width: 2; stroke-dasharray: 4 3; }
 svg.thumb { width: 84px; height: 62px; flex: none; margin: -8px -6px -8px 0; background: var(--card2); border-radius: 10px; }
+.pose .propseat, svg.thumb .propseat { stroke: #3a414c; stroke-width: 7; }
