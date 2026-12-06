@@ -374,3 +374,27 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 .tplnotes { margin-top: 8px; font-size: 13px; color: var(--muted); }
 .tplnotes summary { color: var(--accent); font-weight: 600; cursor: pointer; }
 .tplnotes p { margin: 6px 0 0; line-height: 1.45; }
+
+/* Utstyr og rekvisitter i figurene */
+.pose svg { overflow: visible; }
+svg.thumb { overflow: hidden; }
+svg.thumb line, svg.thumb path { stroke-linecap: round; stroke-linejoin: round; fill: none; }
+svg.thumb .near { stroke: #d6dae1; stroke-width: 9; }
+svg.thumb .far { stroke: #5f6773; stroke-width: 9; }
+svg.thumb .hl { stroke: var(--accent); stroke-width: 9; }
+svg.thumb .t { stroke-width: 11; }
+svg.thumb .floor { stroke: var(--line); stroke-width: 3; }
+svg.thumb .headc { fill: #d6dae1; }
+.pose .halo, svg.thumb .halo { stroke: var(--card); stroke-width: 14; }
+.pose.sm .halo { stroke: var(--card2); }
+.pose .propb, svg.thumb .propb { fill: #3a414c; stroke: none; }
+.pose .propl, svg.thumb .propl { stroke: #3a414c; stroke-width: 4; }
+.pose .propbk, svg.thumb .propbk { stroke: #8b93a1; stroke-width: 4; }
+.pose .propw, svg.thumb .propw { stroke: #3a414c; stroke-width: 4; fill: none; }
+.pose .prop, svg.thumb .prop { stroke: var(--warm); stroke-width: 3; }
+.pose .plate, svg.thumb .plate { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.pose .hub, svg.thumb .hub { fill: var(--bg); stroke: none; }
+.pose .dbb, .pose .dbe, .pose .kbb, svg.thumb .dbb, svg.thumb .dbe, svg.thumb .kbb { fill: var(--accent); stroke: none; }
+.pose .kbh, svg.thumb .kbh { stroke: var(--accent); stroke-width: 3; }
+.pose .cable, svg.thumb .cable { stroke: #8b93a1; stroke-width: 2; stroke-dasharray: 4 3; }
+svg.thumb { width: 84px; height: 62px; flex: none; margin: -8px -6px -8px 0; background: var(--card2); border-radius: 10px; }

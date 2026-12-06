@@ -4,11 +4,11 @@ import { $, $$, uid, esc, DAYS, DAYS_SHORT, dayIdx, weekStart, fmtDate, fmtDay, 
 import { lineChart } from './charts.js';
 import { ANGLES, addPhotos, photoURL, forgetURL, photosByAngle, weightNear } from './photos.js';
 import { SPRITE, bodyMini, bodyMap } from './muscles.js';
-import { poseHTML } from './poses.js';
+import { poseHTML, poseSVG } from './poses.js';
 import { refreshBurn, COMP, COMP_KEYS, compCard, parseReport, progression, dailyCard, dailyInputs, dailyClass, dailyWeekCard, streak, weekReport, reminderCard, platesHTML } from './extras.js';
 import { importProgram, validateProgram, exportForClaude, makeBackup, restoreBackup, wipeAll } from './data.js';
 
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const ui = { comp: 'fatPct', lib: { q: '', g: '', eq: '' }, photoAngle: 'front', cmp: { angle: 'front', a: null, b: null, mode: 'slide', pos: 50 }, exportDays: 28 };
 
 // ================= Router =================
@@ -224,7 +224,7 @@ function workoutView(w, mode) {
         <button class="icon-btn sm" data-a="exMenu" data-i="${i}" aria-label="Meny">${icon.dots}</button>
       </div>
       ${e.target ? `<div class="target">${esc(targetText(e.target))}${e.target.notes ? `<br><i>${esc(e.target.notes)}</i>` : ''}</div>` : ''}
-      ${poseHTML(x.id, 'sm')}
+      ${poseHTML(x, 'sm')}
       ${prog ? `<div class="prog">⬆️ <b>Øk vekten til ${fmtNum(prog.kg)} kg</b><small>Du klarte ${prog.top} reps på alle settene med ${fmtNum(prog.from)} kg sist. Sikt på ${prog.low}+ reps nå.</small></div>` : ''}
       ${lp ? `<div class="last muted small">Sist (${fmtShort(lp.date)}): ${lp.sets.map((s) => fmtSet(s, x.type)).join(', ')}</div>` : ''}
       <div class="set-head"><span>Sett</span><span>Forrige</span><span>${h[0]}</span><span>${h[1]}</span><span>${h[2]}</span><span></span></div>
@@ -396,8 +396,8 @@ function libFilter() {
 function libList(list, pick) {
   if (!list.length) return '<p class="muted center">Ingen treff. Du kan lage en egen øvelse.</p>';
   return list.map((x) => pick
-    ? `<label class="item pick"><input type="checkbox" value="${x.id}" ${pick.has(x.id) ? 'checked' : ''}>${bodyMini(x)}<div class="grow"><b>${esc(x.name)}</b><small class="muted">${GROUPS[x.group] || ''} · ${EQUIP[x.eq] || ''}</small></div></label>`
-    : `<a class="item" href="#/exercise/${x.id}">${bodyMini(x)}<div class="grow"><b>${esc(x.name)}${x.custom ? ' <span class="badge">egen</span>' : ''}</b><small class="muted">${GROUPS[x.group] || ''} · ${EQUIP[x.eq] || ''}</small></div>${icon.chev}</a>`).join('');
+    ? `<label class="item pick"><input type="checkbox" value="${x.id}" ${pick.has(x.id) ? 'checked' : ''}>${bodyMini(x)}<div class="grow"><b>${esc(x.name)}</b><small class="muted">${GROUPS[x.group] || ''} · ${EQUIP[x.eq] || ''}</small></div>${poseSVG(x, 'thumb')}</label>`
+    : `<a class="item" href="#/exercise/${x.id}">${bodyMini(x)}<div class="grow"><b>${esc(x.name)}${x.custom ? ' <span class="badge">egen</span>' : ''}</b><small class="muted">${GROUPS[x.group] || ''} · ${EQUIP[x.eq] || ''}</small></div>${poseSVG(x, 'thumb') || icon.chev}</a>`).join('');
 }
 function filterBar() {
   return `<input type="search" class="search" data-lib="q" value="${esc(ui.lib.q)}" placeholder="Søk i ${allEx().length} øvelser…">
@@ -447,7 +447,7 @@ function vExercise(id) {
   }
   return {
     title: x.name, back: 'history-back',
-    html: `${poseHTML(x.id) ? `<div class="card">${poseHTML(x.id)}</div>` : ''}<div class="card">${bodyMap(x)}</div><div class="card">
+    html: `${poseHTML(x) ? `<div class="card">${poseHTML(x)}</div>` : ''}<div class="card">${bodyMap(x)}</div><div class="card">
         <div class="chips small"><span>${GROUPS[x.group] || ''}</span><span>${EQUIP[x.eq] || ''}</span><span>${TYPES[x.type]}</span>${x.custom ? '<span>Egen øvelse</span>' : ''}</div>
         <a class="btn block mt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.name + ' exercise technique')}">▶︎ Se teknikk på YouTube</a>
         ${x.custom ? `<button class="btn block ghost danger mt" data-a="delCustom" data-id="${x.id}">Slett egen øvelse</button>` : ''}
