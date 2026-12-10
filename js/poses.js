@@ -565,6 +565,16 @@ const EX_CUES = {
   'barbell-hip-thrust': 'Skuldrene mot benken, stanga over hofta (gjerne med pute). Press hofta opp til kroppen er rett fra skuldre til knær, klem setet, og senk.',
   'dumbbell-curl': 'Stå rett med albuene inntil kroppen. Bøy armene og løft manualene mot skuldrene med håndflatene opp, og senk helt ned uten å svinge.',
   'rope-pushdown': 'Hold tauet med albuene inntil kroppen. Press ned og del tauet ut til siden i bunnen, og slipp kontrollert opp til 90 grader.',
+  'deadlift': 'Stanga over midtfoten, tett inntil leggene. Rett rygg, stram mage, og løft ved å strekke hofter og knær samtidig. Senk på samme måte.',
+  'overhead-press': 'Stanga foran på skuldrene, stram mage og sete. Press rett opp over hodet til armene er strake, og senk kontrollert til skuldrene.',
+  'incline-barbell-bench-press': 'Benken på ca. 30°. Senk stanga til øvre del av brystet med albuene litt inn, og press rett opp.',
+  'one-arm-dumbbell-row': 'Støtt hånd og kne på benken, rett rygg. Trekk manualen mot hofta med albuen tett inntil kroppen, og senk kontrollert.',
+  'lying-leg-curl': 'Ligg på magen med knærne rett utenfor benken. Bøy knærne og trekk hælene mot setet, og senk kontrollert.',
+  'pec-deck': 'Sitt med ryggen mot ryggstøtten og lett bøy i albuene. Før armene sammen foran brystet, klem, og slipp rolig tilbake.',
+  'triceps-pushdown': 'Albuene inntil kroppen. Press stanga ned til armene er strake, og slipp kontrollert opp til 90 grader.',
+  'hammer-curl': 'Hold manualene med tommelen opp. Bøy armene og løft mot skuldrene uten å svinge, og senk helt ned.',
+  'dumbbell-walking-lunge': 'Ta lange steg framover og senk det bakerste kneet mot gulvet. Overkroppen rett, fremste kne over foten.',
+  'dumbbell-lateral-raise': 'Lett bøy i albuene. Løft manualene ut til siden til skulderhøyde, og senk rolig ned igjen.',
   'stationary-bike': 'Rolig oppvarming i 5 minutter. Still setet så knærne er nesten strake i bunnen av tråkket.',
 };
 

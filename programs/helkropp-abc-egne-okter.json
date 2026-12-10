@@ -1,0 +1,219 @@
+{
+  "format": "istrefi-program/1",
+  "name": "Helkropp A/B/C – egne økter",
+  "description": "Dine tre helkroppsøkter, lett justert: tirsdag A, torsdag B, lørdag C.",
+  "notes": "Tre helkroppsøkter (A, B, C) – tirsdag, torsdag og lørdag. Ca. 45–55 min.\nEtter en lengre pause: start ca. 10 % lettere enn sist, og hold RPE 7 (3 reps igjen) de første 2 ukene.\nProgresjon: Klarer du toppen av rep-målet på alle sett, øk vekten neste gang (2,5 kg på stang, ett hakk på manualer/kabel). Appen sier fra med ⬆️.\nBasisløft (knebøy, benk, markløft, skulderpress): 2–2,5 min hvile. Øvrige øvelser: 60–90 sek.\nMage: cable crunch på slutten av hver økt.\nKosthold og skritt som før – jevnhet slår perfeksjon.",
+  "workouts": [
+    {
+      "key": "A",
+      "name": "Helkropp A",
+      "notes": "Knebøy og benk.",
+      "exercises": [
+        {
+          "id": "stationary-bike",
+          "sets": 1,
+          "reps": "5 min",
+          "rest": 0,
+          "notes": "Oppvarming: rolig sykkel, så 1–2 lette sett av første øvelse."
+        },
+        {
+          "id": "back-squat",
+          "sets": 3,
+          "reps": "8",
+          "rest": 150,
+          "rpe": "8"
+        },
+        {
+          "id": "barbell-bench-press",
+          "sets": 3,
+          "reps": "6-8",
+          "rest": 150,
+          "rpe": "8"
+        },
+        {
+          "id": "seated-cable-row",
+          "sets": 3,
+          "reps": "8-10",
+          "rest": 90,
+          "rpe": "8",
+          "notes": "V-grep (smalt håndtak)."
+        },
+        {
+          "id": "dumbbell-walking-lunge",
+          "sets": 2,
+          "reps": "10",
+          "rest": 90,
+          "rpe": "8",
+          "notes": "Reps per bein. Uten vekt eller med lette manualer."
+        },
+        {
+          "id": "dumbbell-lateral-raise",
+          "sets": 3,
+          "reps": "10-12",
+          "rest": 60,
+          "rpe": "9"
+        },
+        {
+          "id": "dumbbell-curl",
+          "sets": 3,
+          "reps": "10-12",
+          "rest": 60,
+          "rpe": "9"
+        },
+        {
+          "id": "cable-crunch",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60,
+          "rpe": "8",
+          "notes": "Rull overkroppen ned med magen, hofta står stille."
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "name": "Helkropp B",
+      "notes": "Markløft og skulderpress.",
+      "exercises": [
+        {
+          "id": "stationary-bike",
+          "sets": 1,
+          "reps": "5 min",
+          "rest": 0,
+          "notes": "Oppvarming: rolig sykkel, så 1–2 lette sett av første øvelse."
+        },
+        {
+          "id": "deadlift",
+          "sets": 3,
+          "reps": "6-8",
+          "rest": 180,
+          "rpe": "8",
+          "notes": "Rett rygg, stanga tett inntil beina. Kvalitet foran kilo."
+        },
+        {
+          "id": "overhead-press",
+          "sets": 3,
+          "reps": "6-8",
+          "rest": 150,
+          "rpe": "8",
+          "notes": "Finn én vekt du klarer alle settene med – ikke hopp opp og ned."
+        },
+        {
+          "id": "lat-pulldown",
+          "sets": 3,
+          "reps": "10",
+          "rest": 90,
+          "rpe": "8"
+        },
+        {
+          "id": "dumbbell-bulgarian-split-squat",
+          "sets": 2,
+          "reps": "8",
+          "rest": 90,
+          "rpe": "8",
+          "notes": "Reps per bein. Start med kroppsvekt, legg til lette manualer når 8 blir lett."
+        },
+        {
+          "id": "pec-deck",
+          "sets": 2,
+          "reps": "12",
+          "rest": 60,
+          "rpe": "9",
+          "notes": "Brystflys i maskin."
+        },
+        {
+          "id": "triceps-pushdown",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": 60,
+          "rpe": "9"
+        },
+        {
+          "id": "cable-crunch",
+          "sets": 3,
+          "reps": "12-15",
+          "rest": 60,
+          "rpe": "8",
+          "notes": "Litt tyngre enn i økt A."
+        }
+      ]
+    },
+    {
+      "key": "C",
+      "name": "Helkropp C",
+      "notes": "Knebøy og skrå benk.",
+      "exercises": [
+        {
+          "id": "stationary-bike",
+          "sets": 1,
+          "reps": "5 min",
+          "rest": 0,
+          "notes": "Oppvarming: rolig sykkel, så 1–2 lette sett av første øvelse."
+        },
+        {
+          "id": "back-squat",
+          "sets": 3,
+          "reps": "8",
+          "rest": 150,
+          "rpe": "8",
+          "notes": "3 sett (før bare 1) – beina trenger det."
+        },
+        {
+          "id": "incline-barbell-bench-press",
+          "sets": 3,
+          "reps": "8-10",
+          "rest": 120,
+          "rpe": "8"
+        },
+        {
+          "id": "one-arm-dumbbell-row",
+          "sets": 3,
+          "reps": "10",
+          "rest": 90,
+          "rpe": "8",
+          "notes": "Reps per arm."
+        },
+        {
+          "id": "lying-leg-curl",
+          "sets": 3,
+          "reps": "8-10",
+          "rest": 90,
+          "rpe": "8"
+        },
+        {
+          "id": "face-pull",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60,
+          "rpe": "8"
+        },
+        {
+          "id": "hammer-curl",
+          "sets": 2,
+          "reps": "10-12",
+          "rest": 60,
+          "rpe": "9"
+        },
+        {
+          "id": "cable-crunch",
+          "sets": 3,
+          "reps": "15",
+          "rest": 60,
+          "rpe": "8",
+          "notes": "Lettere vekt, full klem i bunnen."
+        }
+      ]
+    }
+  ],
+  "schedule": {
+    "tue": [
+      "A"
+    ],
+    "thu": [
+      "B"
+    ],
+    "sat": [
+      "C"
+    ]
+  }
+}
