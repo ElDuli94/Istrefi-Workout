@@ -6,9 +6,9 @@ import { ANGLES, addPhotos, photoURL, forgetURL, photosByAngle, weightNear } fro
 import { SPRITE, bodyMini, bodyMap } from './muscles.js';
 import { poseHTML, poseSVG } from './poses.js';
 import { refreshBurn, COMP, COMP_KEYS, compCard, parseReport, progression, dailyCard, dailyInputs, dailyClass, dailyWeekCard, streak, weekReport, reminderCard, platesHTML } from './extras.js';
-import { exportSession, importProgram, validateProgram, exportForClaude, makeBackup, restoreBackup, wipeAll } from './data.js';
+import { exportFavorites, exportSession, importProgram, validateProgram, exportForClaude, makeBackup, restoreBackup, wipeAll } from './data.js';
 
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.16.0';
 const ui = { comp: 'fatPct', lib: { q: '', g: '', eq: '' }, photoAngle: 'front', cmp: { angle: 'front', a: null, b: null, mode: 'slide', pos: 50 }, exportDays: 28 };
 
 // ================= Router =================
@@ -388,20 +388,21 @@ setInterval(() => { if (S.active) $$('[data-elapsed]').forEach((el) => { el.text
 
 // ================= BIBLIOTEK =================
 function libFilter() {
-  const { q, g, eq } = ui.lib;
+  const { q, g, eq, fav } = ui.lib;
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  return allEx().filter((x) => (!g || x.group === g) && (!eq || x.eq === eq) && words.every((wd) => (x.name + ' ' + (GROUPS[x.group] || '') + ' ' + (EQUIP[x.eq] || '')).toLowerCase().includes(wd)))
+  const favs = new Set(S.favs);
+  return allEx().filter((x) => (!fav || favs.has(x.id)) && (!g || x.group === g) && (!eq || x.eq === eq) && words.every((wd) => (x.name + ' ' + (GROUPS[x.group] || '') + ' ' + (EQUIP[x.eq] || '')).toLowerCase().includes(wd)))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 function libList(list, pick) {
   if (!list.length) return '<p class="muted center">Ingen treff. Du kan lage en egen øvelse.</p>';
   return list.map((x) => pick
     ? `<label class="item pick"><input type="checkbox" value="${x.id}" ${pick.has(x.id) ? 'checked' : ''}>${bodyMini(x)}<div class="grow"><b>${esc(x.name)}</b><small class="muted">${GROUPS[x.group] || ''} · ${EQUIP[x.eq] || ''}</small></div>${poseSVG(x, 'thumb')}</label>`
-    : `<a class="item" href="#/exercise/${x.id}">${bodyMini(x)}<div class="grow"><b>${esc(x.name)}${x.custom ? ' <span class="badge">egen</span>' : ''}</b><small class="muted">${GROUPS[x.group] || ''} · ${EQUIP[x.eq] || ''}</small></div>${poseSVG(x, 'thumb') || icon.chev}</a>`).join('');
+    : `<div class="item libitem"><a class="grow row gap" href="#/exercise/${x.id}">${bodyMini(x)}<div class="grow"><b>${esc(x.name)}${x.custom ? ' <span class="badge">egen</span>' : ''}</b><small class="muted">${GROUPS[x.group] || ''} · ${EQUIP[x.eq] || ''}</small></div>${poseSVG(x, 'thumb') || icon.chev}</a><button class="star ${S.favs.includes(x.id) ? 'on' : ''}" data-a="favToggle" data-id="${x.id}" aria-label="Favoritt">${S.favs.includes(x.id) ? '★' : '☆'}</button></div>`).join('');
 }
 function filterBar() {
   return `<input type="search" class="search" data-lib="q" value="${esc(ui.lib.q)}" placeholder="Søk i ${allEx().length} øvelser…">
-    <div class="chips scroll">${['', ...Object.keys(GROUPS)].map((g) => `<button class="chip ${ui.lib.g === g ? 'on' : ''}" data-a="libG" data-g="${g}">${g ? GROUPS[g] : 'Alle'}</button>`).join('')}</div>
+    <div class="chips scroll"><button class="chip ${ui.lib.fav ? 'on' : ''}" data-a="libFav">⭐ Favoritter (${S.favs.length})</button>${['', ...Object.keys(GROUPS)].map((g) => `<button class="chip ${!ui.lib.fav && ui.lib.g === g ? 'on' : ''}" data-a="libG" data-g="${g}">${g ? GROUPS[g] : 'Alle'}</button>`).join('')}</div>
     <div class="chips scroll">${['', ...Object.keys(EQUIP)].map((e) => `<button class="chip sm ${ui.lib.eq === e ? 'on' : ''}" data-a="libEq" data-eq="${e}">${e ? EQUIP[e] : 'Alt utstyr'}</button>`).join('')}</div>`;
 }
 function vLibrary() {
@@ -409,8 +410,14 @@ function vLibrary() {
   return {
     title: 'Øvelser', tab: 'library',
     right: `<button class="icon-btn" data-a="customEx" aria-label="Ny øvelse">${icon.plus}</button>`,
-    html: `<div class="sticky-filter">${filterBar()}</div><div class="muted small count">${list.length} øvelser</div><div id="lib-list">${libList(list)}</div>`,
+    html: `<div class="sticky-filter">${filterBar()}</div><div id="fav-bar">${favBar()}</div><div class="muted small count">${list.length} øvelser</div><div id="lib-list">${libList(list)}</div>`,
   };
+}
+function favBar() {
+  if (!ui.lib.fav) return '';
+  return S.favs.length
+    ? `<button class="btn primary block mt-s" data-a="copyFavs">📋 Kopier favoritter til Claude (${S.favs.length})</button>`
+    : '<p class="muted small center mt">Ingen favoritter ennå. Trykk ☆ på en øvelse for å legge den til.</p>';
 }
 function refreshLib() {
   const list = libFilter();
@@ -419,6 +426,7 @@ function refreshLib() {
   $('#lib-list').innerHTML = libList(list);
   $('.count').textContent = `${list.length} øvelser`;
   $('.sticky-filter').innerHTML = filterBar();
+  const fb = $('#fav-bar'); if (fb) fb.innerHTML = favBar();
 }
 
 function vExercise(id) {
@@ -449,6 +457,7 @@ function vExercise(id) {
     title: x.name, back: 'history-back',
     html: `${poseHTML(x) ? `<div class="card">${poseHTML(x)}</div>` : ''}<div class="card">${bodyMap(x)}</div><div class="card">
         <div class="chips small"><span>${GROUPS[x.group] || ''}</span><span>${EQUIP[x.eq] || ''}</span><span>${TYPES[x.type]}</span>${x.custom ? '<span>Egen øvelse</span>' : ''}</div>
+        <button class="btn block mt ${S.favs.includes(x.id) ? 'primary' : ''}" data-a="favToggle" data-id="${x.id}" data-detail="1">${S.favs.includes(x.id) ? '★ Favoritt' : '☆ Legg til i favoritter'}</button>
         <a class="btn block mt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.name + ' exercise technique')}">▶︎ Se teknikk på YouTube</a>
         ${x.custom ? `<button class="btn block ghost danger mt" data-a="delCustom" data-id="${x.id}">Slett egen øvelse</button>` : ''}
       </div>
@@ -623,13 +632,13 @@ const VIEWS = { week: vWeek, home: vHome, plan: vPlan, template: vTemplate, acti
 // ================= Ark (bottom sheet) =================
 function openSheet(html) { $('#sheet-body').innerHTML = html; $('#sheet').hidden = false; document.body.classList.add('noscroll'); }
 function closeSheet() {
-  if ($('#pick-list')) ui.lib = { q: '', g: '', eq: '' };
+  if ($('#pick-list')) ui.lib = { q: '', g: '', eq: '', fav: false };
   $('#sheet').hidden = true; $('#sheet-body').innerHTML = ''; document.body.classList.remove('noscroll'); picker.cb = null;
 }
 
 const picker = { sel: new Set(), multi: true, cb: null };
 function openPicker({ multi = true, onPick }) {
-  picker.sel = new Set(); picker.multi = multi; picker.cb = onPick; ui.lib = { q: '', g: '', eq: '' };
+  picker.sel = new Set(); picker.multi = multi; picker.cb = onPick; ui.lib = { q: '', g: '', eq: '', fav: false };
   openSheet(`<div class="sheet-head"><b>${multi ? 'Velg øvelser' : 'Velg øvelse'}</b><button class="btn sm primary" data-a="pickDone">Legg til <span id="pick-n"></span></button></div>
     <div class="filters">${filterBar()}</div>
     <div id="pick-list">${libList(libFilter(), picker.sel)}</div>
@@ -826,7 +835,16 @@ const A = {
   snooze: async () => { S.settings.snoozeUntil = Date.now() + 3 * 864e5; await store.saveSettings(); render(); },
 
   // --- bibliotek ---
-  libG: (el) => { ui.lib.g = el.dataset.g; refreshLib(); },
+  libG: (el) => { ui.lib.g = el.dataset.g; ui.lib.fav = false; refreshLib(); },
+  libFav: () => { ui.lib.fav = !ui.lib.fav; if (ui.lib.fav) ui.lib.g = ''; refreshLib(); },
+  favToggle: async (el) => {
+    const id = el.dataset.id, i = S.favs.indexOf(id);
+    if (i >= 0) S.favs.splice(i, 1); else S.favs.push(id);
+    await store.saveFavs();
+    if (el.dataset.detail) { render(); } else if ($('#lib-list') && !$('#pick-list')) { refreshLib(); }
+    toast(i >= 0 ? 'Fjernet fra favoritter' : 'Lagt til i favoritter ⭐');
+  },
+  copyFavs: async () => { const ok = await copyText(exportFavorites()); toast(ok ? 'Favorittene er kopiert – lim inn i chatten med Claude' : 'Kunne ikke kopiere'); },
   libEq: (el) => { ui.lib.eq = el.dataset.eq; refreshLib(); },
   customEx: () => customExSheet(ui.lib.q),
   saveCustom: async () => {
