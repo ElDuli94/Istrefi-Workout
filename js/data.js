@@ -86,6 +86,21 @@ export async function importProgram(input, { replacePlan = true, removeOld = tru
   return { workouts: p.workouts.length, name: p.name };
 }
 
+// ---- Favorittøvelser ----
+function favoriteLines() {
+  const L = [`## Favorittøvelser (${S.favs.length}) – øvelser jeg er komfortabel med`];
+  const byGroup = {};
+  for (const id of S.favs) { const x = ex(id); (byGroup[x.group] ||= []).push(x); }
+  for (const g of Object.keys(GROUPS)) {
+    if (!byGroup[g]) continue;
+    L.push(`${GROUPS[g]}: ` + byGroup[g].map((x) => `${x.name} [${x.id}] (${EQUIP[x.eq] || x.eq})`).join('; '));
+  }
+  return L;
+}
+export function exportFavorites() {
+  return ['ISTREFI WORKOUT – FAVORITTØVELSER', ...favoriteLines(), '', 'Lag gjerne helkroppsøkter som bare bruker disse øvelsene (format istrefi-program/1).'].join('\n');
+}
+
 // ---- Én økt som tekst ----
 function sessionLines(s) {
   const L = [];
@@ -139,6 +154,7 @@ export function exportForClaude(days = 28) {
   const sessions = S.sessions.filter((s) => s.startedAt >= since).slice().reverse();
   L.push('', `## Økter (${sessions.length})`);
   for (const s of sessions) L.push('', ...sessionLines(s));
+  if (S.favs.length) L.push('', ...favoriteLines());
   L.push('', '(Svar gjerne med et nytt program i JSON-format "istrefi-program/1" som jeg kan lime inn i appen.)');
   return L.join('\n');
 }
@@ -148,7 +164,7 @@ export async function makeBackup({ photos = true } = {}) {
   const out = {
     format: 'istrefi-backup/1', exportedAt: new Date().toISOString(),
     templates: S.templates, sessions: S.sessions, body: S.body, customExercises: S.custom,
-    plan: S.plan, settings: S.settings, daily: S.daily, photos: [],
+    plan: S.plan, settings: S.settings, daily: S.daily, favs: S.favs, photos: [],
   };
   if (photos) {
     for (const p of S.photos) {
@@ -172,6 +188,7 @@ export async function restoreBackup(text) {
   if (b.plan) await db.put('kv', b.plan, 'plan');
   if (b.settings) await db.put('kv', b.settings, 'settings');
   if (b.daily) await db.put('kv', b.daily, 'daily');
+  if (b.favs) await db.put('kv', b.favs, 'favs');
   await loadAll(); rebuildEx();
 }
 
