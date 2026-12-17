@@ -39,6 +39,9 @@ ISTREFI dato=2026-11-26 vekt=83.2 fettprosent=22.0 muskel=34.4 bmi=25.7 benmasse
 - Brukeren kopierer og trykker «📋 Lim inn fra Claude» på forsiden. Data lagres kun på telefonen.
 - ALDRI legg disse tallene i repoet (det er offentlig).
 
+Hevy: brukeren logger ofte i Hevy og limer økta inn med «📋 Lim inn økt fra Hevy» (Logg-fanen, `js/hevy.js`).
+Hevy-navn mappes til ID-er via `ALIAS` + generisk «Navn (Utstyr)»-matching; ukjente blir egne øvelser. Legg nye Hevy-navn i `ALIAS`.
+
 Favorittøvelser: brukeren merker øvelser med ⭐ og limer inn «ISTREFI WORKOUT – FAVORITTØVELSER» (navn + [id]).
 Lag da program KUN med de øvelsene (bruk id-ene i lista).
 
