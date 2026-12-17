@@ -8,8 +8,8 @@ Personlig treningsapp som kjører i nettleseren og legges på hjemskjermen på i
 - **Ukesplan** – hvilke økter som skal gjøres hvilken dag, med ✓ når dagen er gjennomført.
 - **Øktmaler** – bygg egne økter med sett, reps, RPE, hviletid og notater per øvelse.
 - **Logging** – kg, reps og RPE per sett. Forrige økts tall vises som forslag; trykk ✓ for å gjenta dem.
-- **Import fra Hevy** – Logg → «📋 Lim inn økt fra Hevy»: lim inn teksten fra Hevy (Del → Kopier tekst), så lagres økta med dato, kg, reps og RPE.
   Trykk på settnummeret for å merke et sett som oppvarming.
+- **Import fra Hevy** – Logg → «📋 Lim inn økt fra Hevy»: lim inn teksten fra Hevy (Del → Kopier tekst), så lagres økta med dato, kg, reps og RPE.
 - **Hviletimer** – starter automatisk når du huker av et sett (±15 s, lyd når ferdig).
 - **Bibliotek med 446 øvelser** – søk og filtrer på muskelgruppe og utstyr (stang, manualer, kabel, maskin,
   kroppsvekt, kettlebell, strikk …). Lag egne øvelser ved behov.
