@@ -6,9 +6,10 @@ import { ANGLES, addPhotos, photoURL, forgetURL, photosByAngle, weightNear } fro
 import { SPRITE, bodyMini, bodyMap } from './muscles.js';
 import { poseHTML, poseSVG } from './poses.js';
 import { refreshBurn, COMP, COMP_KEYS, compCard, parseReport, progression, dailyCard, dailyInputs, dailyClass, dailyWeekCard, streak, weekReport, reminderCard, platesHTML } from './extras.js';
+import { parseHevy, importHevy } from './hevy.js';
 import { exportFavorites, exportSession, importProgram, validateProgram, exportForClaude, makeBackup, restoreBackup, wipeAll } from './data.js';
 
-const APP_VERSION = '1.16.1';
+const APP_VERSION = '1.17.0';
 const ui = { comp: 'fatPct', lib: { q: '', g: '', eq: '' }, photoAngle: 'front', cmp: { angle: 'front', a: null, b: null, mode: 'slide', pos: 50 }, exportDays: 28 };
 
 // ================= Router =================
@@ -469,7 +470,8 @@ function vExercise(id) {
 
 // ================= LOGG =================
 function vHistory() {
-  if (!S.sessions.length) return { title: 'Logg', tab: 'history', html: '<div class="card center"><p class="muted">Ingen økter logget ennå.</p><button class="btn primary" data-a="startPick">Start din første økt</button></div>' };
+  const hevyBtn = '<button class="btn block" style="margin:0 0 12px" data-a="hevyPaste">📋 Lim inn økt fra Hevy</button>';
+  if (!S.sessions.length) return { title: 'Logg', tab: 'history', html: '<div class="card center"><p class="muted">Ingen økter logget ennå.</p><button class="btn primary" data-a="startPick">Start din første økt</button></div>' + hevyBtn };
   let html = '', month = '';
   for (const s of S.sessions) {
     const m = fmtMonth(s.startedAt);
@@ -477,7 +479,7 @@ function vHistory() {
     html += sessionItem(s);
   }
   const total = S.sessions.length;
-  return { title: 'Logg', tab: 'history', right: `<a class="btn sm" href="#/week/0">Ukerapport</a>`, html: `<div class="stats"><div><b>${total}</b><span>økter totalt</span></div><div><b>${S.sessions.reduce((a, s) => a + sessionSets(s), 0)}</b><span>sett</span></div><div><b>${fmtNum(Math.round(S.sessions.reduce((a, s) => a + sessionVolume(s), 0) / 100) / 10)} t</b><span>løftet</span></div></div>${html}` };
+  return { title: 'Logg', tab: 'history', right: `<a class="btn sm" href="#/week/0">Ukerapport</a>`, html: `<div class="stats"><div><b>${total}</b><span>økter totalt</span></div><div><b>${S.sessions.reduce((a, s) => a + sessionSets(s), 0)}</b><span>sett</span></div><div><b>${fmtNum(Math.round(S.sessions.reduce((a, s) => a + sessionVolume(s), 0) / 100) / 10)} t</b><span>løftet</span></div></div>${hevyBtn}${html}` };
 }
 
 // ================= FREMGANG =================
@@ -831,6 +833,16 @@ const A = {
       <textarea id="rp-in" rows="4" placeholder="ISTREFI dato=… kcal=… protein=…"></textarea>
       <button class="btn primary block mt" data-a="reportApply">Legg inn</button>`);
   },
+  hevyPaste: async () => {
+    let text = '';
+    try { text = await navigator.clipboard.readText(); } catch {}
+    if (parseHevy(text).length) { await doHevy(text); return; }
+    openSheet(`<div class="sheet-head"><b>Lim inn økt fra Hevy</b><button class="icon-btn sm" data-a="closeSheet">${icon.x}</button></div>
+      <p class="muted small">I Hevy: åpne økta → Del → Kopier tekst. Lim inn her (flere økter går fint):</p>
+      <textarea id="hv-in" rows="8" placeholder="Workout B&#10;Thursday, Dec 17, 2026 at 22:06&#10;&#10;Overhead Press (Barbell)&#10;Set 1: 20 kg x 6"></textarea>
+      <button class="btn primary block mt" data-a="hevyApply">Legg inn i loggen</button>`);
+  },
+  hevyApply: async () => { const t = $('#hv-in').value; if (!parseHevy(t).length) { toast('Fant ingen Hevy-økt i teksten'); return; } closeSheet(); await doHevy(t); },
   reportApply: async () => { if (await applyReport($('#rp-in').value)) closeSheet(); else toast('Fant ingen ISTREFI-linjer i teksten'); },
   snooze: async () => { S.settings.snoozeUntil = Date.now() + 3 * 864e5; await store.saveSettings(); render(); },
 
@@ -924,6 +936,15 @@ const A = {
     await wipeAll(); location.hash = '#/home'; location.reload();
   },
 };
+
+async function doHevy(text) {
+  try {
+    const r = await importHevy(text);
+    if (!r.added) { toast(r.skipped ? 'Økta er allerede lagt inn' : 'Fant ingen Hevy-økt i teksten'); return; }
+    toast(r.added === 1 ? 'Økta er lagt inn ✓' : `${r.added} økter lagt inn ✓`, 3000);
+    if (r.added === 1) go(`#/session/${r.sessions[0].id}`); else render();
+  } catch (err) { toast('Kunne ikke lese økta: ' + err.message, 4000); }
+}
 
 async function applyReport(text) {
   const days = parseReport(text);
